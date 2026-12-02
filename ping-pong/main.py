@@ -34,7 +34,7 @@ class PingHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/pingpong":
+        if self.path == "/":
             with db() as conn:
                 count = conn.execute("SELECT value FROM counter").fetchone()[0]
                 conn.execute("UPDATE counter SET value = value + 1")
@@ -43,7 +43,7 @@ class PingHandler(BaseHTTPRequestHandler):
             with db() as conn:
                 count = conn.execute("SELECT value FROM counter").fetchone()[0]
             self.respond(str(count))
-        elif self.path == "/":
+        elif self.path == "/healthz":
             self.respond("ok")
         else:
             self.send_error(404, "Not Found")

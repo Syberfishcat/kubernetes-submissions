@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: sybercat/ping-pong:3.2
+          image: sybercat/ping-pong:3.4
           envFrom:
             - secretRef:
                 name: postgres-secret
