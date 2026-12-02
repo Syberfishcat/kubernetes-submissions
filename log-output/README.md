@@ -9,11 +9,12 @@ The `logs-claim` PVC ([logs-pvc.yaml](manifests/logs-pvc.yaml)) uses the cluster
 
 ### Deploy to GKE
 
-log-output and ping-pong are exposed through one [Ingress](manifests/ingress.yaml): `/` goes to log-output, `/pingpong` to ping-pong. Build the images with `--platform linux/amd64`, then from the repo root:
+log-output and ping-pong are exposed through the Gateway API: a [Gateway](manifests/gateway.yaml) and an [HTTPRoute](manifests/httproute.yaml) that sends `/pingpong` to ping-pong and everything else to log-output. Enable the Gateway API on the cluster once, build the images with `--platform linux/amd64`, then from the repo root:
 
 ```sh
+gcloud container clusters update dwk-cluster --gateway-api=standard --zone=europe-north1-b
 kubectl apply -f log-output/manifests/ -f ping-pong/manifests/
-kubectl get ingress -n exercises --watch   # wait for ADDRESS, health checks take a few more minutes
+kubectl get gateway -n exercises --watch   # wait for ADDRESS, then a few more minutes
 curl http://<ADDRESS>/
 curl http://<ADDRESS>/pingpong
 ```
