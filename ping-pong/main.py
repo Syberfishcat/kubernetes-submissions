@@ -43,6 +43,8 @@ class PingHandler(BaseHTTPRequestHandler):
             with db() as conn:
                 count = conn.execute("SELECT value FROM counter").fetchone()[0]
             self.respond(str(count))
+        elif self.path == "/":
+            self.respond("ok")
         else:
             self.send_error(404, "Not Found")
 

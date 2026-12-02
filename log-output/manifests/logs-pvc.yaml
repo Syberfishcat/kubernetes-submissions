@@ -4,7 +4,6 @@ metadata:
   name: logs-claim # name of the volume claim, this will be used in the deployment
   namespace: exercises
 spec:
-  storageClassName: logs-pv # this is the name of the persistent volume we are claiming
   accessModes:
     - ReadWriteOnce
   resources:

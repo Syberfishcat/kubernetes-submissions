@@ -25,12 +25,12 @@ spec:
                 path: information.txt
       containers:
         - name: log-generator
-          image: sybercat/log-generator:2.1
+          image: sybercat/log-generator:3.2
           volumeMounts: # Mount volume
           - name: shared-logs
             mountPath: /app/logs
         - name: log-reader
-          image: sybercat/log-reader:2.5
+          image: sybercat/log-reader:3.2
           env:
             - name: MESSAGE
               valueFrom:
