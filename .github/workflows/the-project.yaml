@@ -1,0 +1,72 @@
+name: Deploy the-project
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "the-project/**"
+      - ".github/workflows/the-project.yaml"
+    
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: ${{ secrets.GKE_PROJECT }}
+  GKE_CLUSTER: dwk-cluster
+  GKE_ZONE: europe-north1-b
+  REGISTRY: europe-north1-docker.pkg.dev
+  REPOSITORY: my-repository
+  BRANCH: ${{ github.ref_name }}
+
+defaults:
+  run:
+    working-directory: the-project
+  
+jobs:
+  build-publish-deploy:
+    name: Build, Publish and Deploy
+    runs-on: ubuntu-latest
+  
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+      
+      - name: Configure Docker for Artifact REGISTRY
+        run: gcloud --quiet auth confugure-docker $REGISTRY
+      
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          project_id: ${{ env.PROJECT_ID }}
+          location: ${{ env.GKE_ZONE }}
+
+      - name: Form the image names
+        run: |
+          echo "TODO_APP_TAG=$REGISTRY/$PROJECT_ID/$REPOSITROY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "TODO_BACKEND_TAG=$REGISTRY/$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+      
+      - name: Build and publish
+        run: |
+          docker build --tag $TODO_APP_TAG todo-app
+          docker push $TODO_APP_TAG
+          docker build --tag $TODO_BACKEND_TAG todo-backend
+          docker push $TODO_BACKEND_TAG
+        
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Deploy
+        run: |
+          kustomize edit set image TODO_APP_IMAGE=$TODO_APP_TAG
+          kustomize edit set image TODO_BACKEND_IMAGE=$TODO_BACKEND_TAG
+          kustomize build . | kubectl apply -f -
+          kubectl rollout status deployment todo-app -n project
+          kubectl rollout status deployment todo-backend -n project

@@ -12,12 +12,18 @@ Deployed to GKE with [Kustomize](kustomization.yaml), which lists all manifests 
 - Exposed with a [Gateway](manifests/gateway.yaml) and [HTTPRoute](manifests/httproute.yaml): `/todos` goes to todo-backend, everything else to todo-app.
 - todo-backend returns 404 on `/`, so a [HealthCheckPolicy](manifests/todo-backend-healthcheck.yaml) makes the load balancer check `/todos` instead.
 - The PVCs use the cluster's default storage class. `PGDATA` points to a subdirectory because GKE disks contain `lost+found`.
+- todo-app uses the `Recreate` strategy: its `ReadWriteOnce` PVC can't be attached to a new Pod on another node while the old Pod still holds it.
 
-Build the images with `--platform linux/amd64` (GKE nodes are amd64), then from `the-project`:
+### Automatic deployment
+
+Every push to `main` that touches `the-project/` runs the [GitHub Actions workflow](../.github/workflows/the-project.yaml): it builds both images, pushes them to Artifact Registry (`my-repository`), sets them with `kustomize edit set image` and applies with Kustomize.
+
+The workflow authenticates with Workload Identity Federation (no keys stored). Repository secrets: `GKE_PROJECT`, `SERVICE_ACCOUNT`, `WORKLOAD_IDENTITY_PROVIDER`.
+
+The cluster itself is created by hand:
 
 ```sh
 gcloud container clusters create dwk-cluster --zone=europe-north1-b --machine-type=e2-small --num-nodes=3 --disk-size=32 --gateway-api=standard
-kubectl apply -k .
 kubectl get gateway -n project --watch   # wait for ADDRESS, then a few more minutes
 ```
 
