@@ -2,8 +2,6 @@ name: Deploy the-project
 
 on:
   push:
-    branches:
-      - main
     paths:
       - "the-project/**"
       - ".github/workflows/the-project.yaml"
@@ -48,6 +46,14 @@ jobs:
           project_id: ${{ env.PROJECT_ID }}
           location: ${{ env.GKE_ZONE }}
 
+      - name: Set namespace
+        run: |
+          if [ "$BRANCH" = "main" ]; then
+            echo "NAMESPACE=project" >> $GITHUB_ENV
+          else
+            echo "NAMESPACE=$BRANCH" >> $GITHUB_ENV
+          fi
+
       - name: Form the image names
         run: |
           echo "TODO_APP_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
@@ -65,8 +71,9 @@ jobs:
 
       - name: Deploy
         run: |
+          kustomize edit set namespace $NAMESPACE
           kustomize edit set image TODO_APP_IMAGE=$TODO_APP_TAG
           kustomize edit set image TODO_BACKEND_IMAGE=$TODO_BACKEND_TAG
           kustomize build . | kubectl apply -f -
-          kubectl rollout status deployment todo-app -n project
-          kubectl rollout status deployment todo-backend -n project
+          kubectl rollout status deployment todo-app -n $NAMESPACE
+          kubectl rollout status deployment todo-backend -n $NAMESPACE
