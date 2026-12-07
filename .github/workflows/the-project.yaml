@@ -39,7 +39,7 @@ jobs:
           service_account: ${{ secrets.SERVICE_ACCOUNT }}
       
       - name: Configure Docker for Artifact REGISTRY
-        run: gcloud --quiet auth confugure-docker $REGISTRY
+        run: gcloud --quiet auth configure-docker $REGISTRY
       
       - name: Get GKE credentials
         uses: google-github-actions/get-gke-credentials@v3
@@ -50,8 +50,8 @@ jobs:
 
       - name: Form the image names
         run: |
-          echo "TODO_APP_TAG=$REGISTRY/$PROJECT_ID/$REPOSITROY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "TODO_BACKEND_TAG=$REGISTRY/$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "TODO_APP_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "TODO_BACKEND_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
       
       - name: Build and publish
         run: |
