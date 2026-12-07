@@ -24,6 +24,8 @@ Each branch gets its own environment: `main` deploys to the `project` namespace,
 kubectl get gateway -n <branch>
 ```
 
+Deleting a branch runs the [delete workflow](../.github/workflows/delete-environment.yaml), which deletes that branch's namespace and everything in it. `main` is never deleted.
+
 The workflow authenticates with Workload Identity Federation (no keys stored). Repository secrets: `GKE_PROJECT`, `SERVICE_ACCOUNT`, `WORKLOAD_IDENTITY_PROVIDER`.
 
 The cluster itself is created by hand:

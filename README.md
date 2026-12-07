@@ -40,3 +40,4 @@
 - [3.5.](https://github.com/Syberfishcat/kubernetes-submissions/tree/3.5/the-project)
 - [3.6.](https://github.com/Syberfishcat/kubernetes-submissions/tree/3.6/the-project)
 - [3.7.](https://github.com/Syberfishcat/kubernetes-submissions/tree/3.7/the-project)
+- [3.8.](https://github.com/Syberfishcat/kubernetes-submissions/tree/3.8/the-project)
