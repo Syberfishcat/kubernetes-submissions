@@ -2,6 +2,7 @@ name: Deploy the-project
 
 on:
   push:
+    branches: ["**"]
     paths:
       - "the-project/**"
       - ".github/workflows/the-project.yaml"
@@ -67,7 +68,7 @@ jobs:
           docker push $TODO_BACKEND_TAG
         
       - name: Set up Kustomize
-        uses: imranismail/setup-kustomize@v2
+        uses: imranismail/setup-kustomize@v3
 
       - name: Deploy
         run: |
