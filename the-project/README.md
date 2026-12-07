@@ -7,17 +7,21 @@ Runs in the `project` namespace:
 - `postgres-ss`: Postgres StatefulSet with one replica. The backend reads `DATABASE_URL` from [postgres-secret.yaml](manifests/postgres-secret.yaml), other settings from [configmap.yaml](manifests/configmap.yaml).
 - `random-wiki-todo`: [CronJob](manifests/todo-cronjob.yaml) that adds a `Read <random Wikipedia URL>` todo every hour.
 
-Run from `the-project`:
+Deployed to GKE with [Kustomize](kustomization.yaml), which lists all manifests and sets the image tags (`TODO_APP_IMAGE`, `TODO_BACKEND_IMAGE` are placeholders in the deployments).
+
+- Exposed with a [Gateway](manifests/gateway.yaml) and [HTTPRoute](manifests/httproute.yaml): `/todos` goes to todo-backend, everything else to todo-app.
+- todo-backend returns 404 on `/`, so a [HealthCheckPolicy](manifests/todo-backend-healthcheck.yaml) makes the load balancer check `/todos` instead.
+- The PVCs use the cluster's default storage class. `PGDATA` points to a subdirectory because GKE disks contain `lost+found`.
+
+Build the images with `--platform linux/amd64` (GKE nodes are amd64), then from `the-project`:
 
 ```sh
-k3d cluster create -p 8081:80@loadbalancer --agents 2
-docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
-kubectl apply -f manifests/namespace.yaml
-kubectl apply -f ../volumes/project-pv.yaml -f ../volumes/project-pvc.yaml
-kubectl apply -f manifests/
+gcloud container clusters create dwk-cluster --zone=europe-north1-b --machine-type=e2-small --num-nodes=3 --disk-size=32 --gateway-api=standard
+kubectl apply -k .
+kubectl get gateway -n project --watch   # wait for ADDRESS, then a few more minutes
 ```
 
-Open <http://localhost:8081/>.
+Open `http://<ADDRESS>/`.
 
 To run the CronJob right away:
 

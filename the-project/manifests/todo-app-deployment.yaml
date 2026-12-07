@@ -19,7 +19,7 @@ spec:
             claimName: project-claim
       containers:
         - name: todo-app
-          image: sybercat/todo-app:2.6
+          image: TODO_APP_IMAGE
           volumeMounts: # Mount volume
           - name: images
             mountPath: /app/images
