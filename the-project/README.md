@@ -16,7 +16,13 @@ Deployed to GKE with [Kustomize](kustomization.yaml), which lists all manifests 
 
 ### Automatic deployment
 
-Every push to `main` that touches `the-project/` runs the [GitHub Actions workflow](../.github/workflows/the-project.yaml): it builds both images, pushes them to Artifact Registry (`my-repository`), sets them with `kustomize edit set image` and applies with Kustomize.
+Every push that touches `the-project/` runs the [GitHub Actions workflow](../.github/workflows/the-project.yaml): it builds both images, pushes them to Artifact Registry (`my-repository`), sets them with `kustomize edit set image` and applies with Kustomize.
+
+Each branch gets its own environment: `main` deploys to the `project` namespace, any other branch to a namespace named after the branch (`kustomize edit set namespace`). Each environment has its own Gateway, so its own IP:
+
+```sh
+kubectl get gateway -n <branch>
+```
 
 The workflow authenticates with Workload Identity Federation (no keys stored). Repository secrets: `GKE_PROJECT`, `SERVICE_ACCOUNT`, `WORKLOAD_IDENTITY_PROVIDER`.
 
