@@ -58,3 +58,36 @@ In Grafana, add Loki (`http://loki.loki-stack.svc.cluster.local:3100`) and query
 ```logql
 {namespace="project", app="todo-backend"} |= "Rejected"
 ```
+
+### DBaaS vs DIY
+
+DBaaS means a database managed by the cloud provider, such as Google Cloud SQL. DIY means running Postgres yourself in the cluster with a StatefulSet and a PersistentVolumeClaim, like this project does.
+
+#### DBaaS
+
+**Pros**
+- Easy to set up: create an instance from the console or with one `gcloud` command
+- The provider handles maintenance: OS and database patches, version upgrades, monitoring
+- High availability with automatic failover can be turned on with one setting
+- Backups are built in: automatic daily backups and point-in-time recovery, and a restore is a few clicks
+
+**Cons**
+- Costs more: you pay for the instance even when it is idle, and high availability roughly doubles the price
+- Connecting from the cluster takes extra setup: a private IP or the Cloud SQL Auth Proxy, plus IAM permissions
+- Fewer configuration options, and you are tied to one provider
+
+#### DIY
+
+**Pros**
+- Cheap: it uses the cluster's existing nodes and disks, with no separate database fee
+- Full control over the version, configuration and extensions
+- Portable: the same manifests work in any Kubernetes cluster
+
+**Cons**
+- More work to set up: you write and configure the StatefulSet, Service, Secret and storage yourself
+- All maintenance is on you: upgrades, patches, scaling, monitoring and high availability. Replication and failover are hard to set up
+- Backups are manual: you write a CronJob that runs `pg_dump` and uploads the dump to storage such as Google Cloud Storage, check that it keeps working, and restore by hand. Volume snapshots are another option, but they only copy the disk
+
+#### Summary
+
+DIY is cheaper and more flexible, which suits small or learning projects. DBaaS costs more but saves a lot of setup, maintenance and backup work, so it is the safer choice for production data.
