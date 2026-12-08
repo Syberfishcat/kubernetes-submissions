@@ -59,6 +59,16 @@ In Grafana, add Loki (`http://loki.loki-stack.svc.cluster.local:3100`) and query
 {namespace="project", app="todo-backend"} |= "Rejected"
 ```
 
+### Database backup
+
+The [todo-backup CronJob](manifests/backup-cronjob.yaml) runs once a day. It dumps the database with `pg_dump` and uploads the file to the `dwk-todo-backup-516518` bucket in Google Cloud Storage.
+
+It uploads with a service account key. The key is not in git, so create the secret by hand:
+
+```sh
+kubectl create secret generic storage-sa-key --from-file=key.json=$HOME/storage-sa-key.json -n project
+```
+
 ### DBaaS vs DIY
 
 DBaaS means a database managed by the cloud provider, such as Google Cloud SQL. DIY means running Postgres yourself in the cluster with a StatefulSet and a PersistentVolumeClaim, like this project does.
