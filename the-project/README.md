@@ -7,6 +7,8 @@ Runs in the `project` namespace:
 - `postgres-ss`: Postgres StatefulSet with one replica. The backend reads `DATABASE_URL` from [postgres-secret.yaml](manifests/postgres-secret.yaml), other settings from [configmap.yaml](manifests/configmap.yaml).
 - `random-wiki-todo`: [CronJob](manifests/todo-cronjob.yaml) that adds a `Read <random Wikipedia URL>` todo every hour.
 
+todo-app, todo-backend and Postgres have CPU and memory requests and limits, set from the usage shown by `kubectl top pods`.
+
 Deployed to GKE with [Kustomize](kustomization.yaml), which lists all manifests and sets the image tags (`TODO_APP_IMAGE`, `TODO_BACKEND_IMAGE` are placeholders in the deployments).
 
 - Exposed with a [Gateway](manifests/gateway.yaml) and [HTTPRoute](manifests/httproute.yaml): `/todos` goes to todo-backend, everything else to todo-app.
