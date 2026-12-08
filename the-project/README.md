@@ -103,3 +103,9 @@ DBaaS means a database managed by the cloud provider, such as Google Cloud SQL. 
 #### Summary
 
 DIY is cheaper and more flexible, which suits small or learning projects. DBaaS costs more but saves a lot of setup, maintenance and backup work, so it is the safer choice for production data.
+
+### Logs
+
+Application logs are in Cloud Logging (Logs Explorer). A new todo in the todo-backend logs:
+
+![todo-backend log in Logs Explorer](logs.png)
