@@ -11,7 +11,8 @@ li { padding: 10px 12px; margin: 8px 0; background: #f9f9f9; border-left: 4px so
 .failure { max-width: 520px; margin: 0 auto; padding: 20px; background: #fdecea; border: 1px solid #e0b4b4; border-radius: 8px; color: #8b1e1e; }
 .failure h1 { color: #8b1e1e; }
 li { display: flex; justify-content: space-between; align-items: center; }
-li button { background: #2f6fdb; }
+li button { background: #2f6fdb; flex-shrink: 0; white-space: nowrap; }
+li span { margin-right: 12px; overflow-wrap: anywhere; }
 li.done { border-left-color: #999; background: #eee; }
 li.done span { text-decoration: line-through; color: #777; }
 li strong { color: #3c8d2f; }
