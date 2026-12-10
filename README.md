@@ -50,3 +50,4 @@
 
 - [4.1.](https://github.com/Syberfishcat/kubernetes-submissions/tree/4.1)
 - [4.2.](https://github.com/Syberfishcat/kubernetes-submissions/tree/4.2/the-project)
+- 4.3. `sum(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})`
