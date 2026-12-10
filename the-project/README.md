@@ -6,7 +6,7 @@ browser ──► Gateway ──┬── /api/... ──► todo-backend (Expre
 ```
 
 - `todo-app`: React frontend, built with Vite and served by nginx.
-- `todo-backend`: todo API, random image cache (on a PVC) and health checks.
+- `todo-backend`: todo API, random image cache (on a PVC) and health checks. `PUT /todos/<id>` with `{"done": true}` marks a todo done.
 - `postgres-ss`: Postgres StatefulSet.
 - `random-wiki-todo`: CronJob that adds a "Read <random Wikipedia article>" todo every hour.
 

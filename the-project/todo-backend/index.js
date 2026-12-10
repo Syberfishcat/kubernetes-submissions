@@ -70,7 +70,7 @@ function findProblemWithTodo(text) {
 }
 
 app.get("/todos", async (req, res) => {
-  const result = await database.query("SELECT id, text FROM todos ORDER BY id");
+  const result = await database.query("SELECT id, text, done FROM todos ORDER BY id");
   res.json(result.rows);
 });
 
@@ -86,11 +86,32 @@ app.post("/todos", async (req, res) => {
   }
 
   const result = await database.query(
-    "INSERT INTO todos (text) VALUES ($1) RETURNING id, text",
+    "INSERT INTO todos (text) VALUES ($1) RETURNING id, text, done",
     [text]
   );
   console.log(`Created todo: ${text}`);
   res.status(201).json(result.rows[0]);
+});
+
+app.put("/todos/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const done = req.body?.done;
+
+  if(!Number.isInteger(id) || typeof done !== "boolean") {
+    return res.status(400).json({ error: 'Use PUT /todo/<id> with a body like {"done": true}'});
+  }
+
+  const result = await database.query(
+    "UPDATE todos SET done = $1 WHERE id = $2 RETURNING id, text, done",
+    [done, id]
+  );
+
+  if (result.rows.length === 0) {
+    return res.status(404).json({ error: `Todo ${id} not found` });
+  }
+
+  console.log(`Updated todo ${id}: done = ${done}`);
+  res.json(result.rows[0]);
 });
 
 // ---------------------------------------------------------------------------

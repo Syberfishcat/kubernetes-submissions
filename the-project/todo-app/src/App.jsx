@@ -46,6 +46,21 @@ export default function App() {
     loadTodos();
   }
 
+  async function markDone(id) {
+    const response = await fetch(`/api/todos/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json"},
+      body: JSON.stringify({ done: true }),
+    });
+
+    if(response.status >= 500) {
+      setIsBroken(true);
+      return;
+    }
+
+    loadTodos();
+  }
+
   async function breakTheApp() {
     await fetch("/api/break", { method: "POST" });
     setIsBroken(true);
@@ -73,7 +88,14 @@ export default function App() {
       <h2>Todos</h2>
       <ul>
         {todos.map((todo) => (
-          <li key={todo.id}>{todo.text}</li>
+          <li key={todo.id} className={todo.done ? "done": ""}>
+            <span>{todo.text}</span>
+            {todo.done ? (
+              <strong>Done</strong>
+            ): (
+              <button onClick={() => markDone(todo.id)}>Mark done</button>
+            )}
+          </li>
         ))}
       </ul>
 

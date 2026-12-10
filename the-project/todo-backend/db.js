@@ -22,6 +22,10 @@ export async function createTableIfMissing() {
     "CREATE TABLE IF NOT EXISTS todos (id SERIAL PRIMARY KEY, text TEXT NOT NULL)"
   );
 
+  await database.query(
+    "ALTER TABLE todos ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT false"
+  );
+
   const result = await database.query("SELECT COUNT(*) AS count FROM todos");
   const tableIsEmpty = Number(result.rows[0].count) === 0;
 
