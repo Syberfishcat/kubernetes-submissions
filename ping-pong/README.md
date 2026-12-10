@@ -14,3 +14,11 @@ To check the database:
 kubectl -n exercises run psql-for-debugging -it --rm --restart=Never --image postgres:16 -- \
   psql postgres://postgres:example@postgres-svc:5432/postgres -c 'select * from counter;'
 ```
+
+### Canary release
+
+ping-pong is an Argo Rollouts [Rollout](manifests/rollout.yaml). An update first moves 50% to the new version, then the [AnalysisTemplate](manifests/analysistemplate.yaml) checks the CPU usage of the `exercises` namespace once a minute for 5 minutes. If it goes above 0.2 cores, the update is rolled back.
+
+```sh
+kubectl argo rollouts get rollout ping-pong -n exercises -w
+```
