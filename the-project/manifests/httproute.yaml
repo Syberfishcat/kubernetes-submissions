@@ -7,13 +7,21 @@ spec:
   parentRefs:
     - name: project-gateway
   rules:
+    # /api/... goes to the backend without the prefix: /api/todos -> /todos
     - matches:
         - path:
             type: PathPrefix
-            value: /todos
+            value: /api
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
       backendRefs:
         - name: todo-backend-svc
           port: 2345
+    # Everything else is the React app
     - matches:
         - path:
             type: PathPrefix

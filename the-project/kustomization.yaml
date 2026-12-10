@@ -18,7 +18,7 @@ resources:
 images:
   - name: TODO_APP_IMAGE
     newName: sybercat/todo-app
-    newTag: "3.5"
+    newTag: "4.2"
   - name: TODO_BACKEND_IMAGE
     newName: sybercat/todo-backend
-    newTag: "3.5"
+    newTag: "4.2"

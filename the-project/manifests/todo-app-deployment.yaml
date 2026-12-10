@@ -1,3 +1,4 @@
+# Frontend: nginx serving the built React files. No state, no config.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,8 +6,6 @@ metadata:
   namespace: project
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: todo-app
@@ -15,26 +14,19 @@ spec:
       labels:
         app: todo-app
     spec:
-      volumes: # Define volume
-        - name: images
-          persistentVolumeClaim:
-            claimName: project-claim
       containers:
         - name: todo-app
           image: TODO_APP_IMAGE
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
           resources:
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 16Mi
             limits:
               cpu: 100m
               memory: 64Mi
-          volumeMounts: # Mount volume
-          - name: images
-            mountPath: /app/images
-          env:
-            - name: PORT
-              value: "3000"
-          envFrom:
-            - configMapRef:
-                name: project-config

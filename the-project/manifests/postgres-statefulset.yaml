@@ -29,6 +29,11 @@ spec:
       containers:
         - name: postgres
           image: postgres:16
+          # Ready once Postgres accepts connections
+          readinessProbe:
+            periodSeconds: 5
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
           resources:
             requests:
               cpu: 50m

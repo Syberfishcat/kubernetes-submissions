@@ -1,7 +1,10 @@
-FROM python:3.12-slim
+FROM node:24-alpine
 
 WORKDIR /app
-RUN pip install --no-cache-dir "psycopg[binary]==3.2.3"
-COPY main.py .
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY *.js ./
 
-CMD ["python", "-u", "main.py"]
+USER node
+CMD ["node", "index.js"]

@@ -1,48 +1,29 @@
 ## Todo app
 
-Runs in the `project` namespace:
-
-- `todo-app`: frontend with the todo list and a random image.
-- `todo-backend`: `GET /todos` and `POST /todos`. Todos are stored in Postgres. Todos over 140 characters are rejected.
-- `postgres-ss`: Postgres StatefulSet with one replica. The backend reads `DATABASE_URL` from [postgres-secret.yaml](manifests/postgres-secret.yaml), other settings from [configmap.yaml](manifests/configmap.yaml).
-- `random-wiki-todo`: [CronJob](manifests/todo-cronjob.yaml) that adds a `Read <random Wikipedia URL>` todo every hour.
-
-todo-app, todo-backend and Postgres have CPU and memory requests and limits, set from the usage shown by `kubectl top pods`.
-
-Deployed to GKE with [Kustomize](kustomization.yaml), which lists all manifests and sets the image tags (`TODO_APP_IMAGE`, `TODO_BACKEND_IMAGE` are placeholders in the deployments).
-
-- Exposed with a [Gateway](manifests/gateway.yaml) and [HTTPRoute](manifests/httproute.yaml): `/todos` goes to todo-backend, everything else to todo-app.
-- todo-backend returns 404 on `/`, so a [HealthCheckPolicy](manifests/todo-backend-healthcheck.yaml) makes the load balancer check `/todos` instead.
-- The PVCs use the cluster's default storage class. `PGDATA` points to a subdirectory because GKE disks contain `lost+found`.
-- todo-app uses the `Recreate` strategy: its `ReadWriteOnce` PVC can't be attached to a new Pod on another node while the old Pod still holds it.
-
-### Automatic deployment
-
-Every push that touches `the-project/` runs the [GitHub Actions workflow](../.github/workflows/the-project.yaml): it builds both images, pushes them to Artifact Registry (`my-repository`), sets them with `kustomize edit set image` and applies with Kustomize.
-
-Each branch gets its own environment: `main` deploys to the `project` namespace, any other branch to a namespace named after the branch (`kustomize edit set namespace`). Each environment has its own Gateway, so its own IP:
-
-```sh
-kubectl get gateway -n <branch>
+```
+browser ──► Gateway ──┬── /api/... ──► todo-backend (Express) ──► Postgres
+                      └── /...     ──► todo-app (React, served by nginx)
 ```
 
-Deleting a branch runs the [delete workflow](../.github/workflows/delete-environment.yaml), which deletes that branch's namespace and everything in it. `main` is never deleted.
+- `todo-app`: React frontend, built with Vite and served by nginx.
+- `todo-backend`: todo API, random image cache (on a PVC) and health checks.
+- `postgres-ss`: Postgres StatefulSet.
+- `random-wiki-todo`: CronJob that adds a "Read <random Wikipedia article>" todo every hour.
 
-The workflow authenticates with Workload Identity Federation (no keys stored). Repository secrets: `GKE_PROJECT`, `SERVICE_ACCOUNT`, `WORKLOAD_IDENTITY_PROVIDER`.
+### Probes
 
-The cluster itself is created by hand:
+- todo-backend **readiness** (`/readyz`): fails when the database is unreachable.
+- todo-backend **liveness** (`/livez`): fails after "break the app" is pressed, so the container is restarted.
+
+### Deployment
+
+Every push that touches `the-project/` runs the [GitHub Actions workflow](../.github/workflows/the-project.yaml), which builds the images and deploys with [Kustomize](kustomization.yaml). `main` deploys to the `project` namespace, other branches to a namespace named after the branch. Deleting a branch deletes its namespace.
+
+Manual deploy:
 
 ```sh
-gcloud container clusters create dwk-cluster --zone=europe-north1-b --machine-type=e2-small --num-nodes=3 --disk-size=32 --gateway-api=standard
-kubectl get gateway -n project --watch   # wait for ADDRESS, then a few more minutes
-```
-
-Open `http://<ADDRESS>/`.
-
-To run the CronJob right away:
-
-```sh
-kubectl -n project create job --from=cronjob/random-wiki-todo wiki-now
+kubectl apply -k the-project
+kubectl get gateway -n project   # open http://<ADDRESS>/
 ```
 
 ## Logging
