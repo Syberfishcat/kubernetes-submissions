@@ -30,7 +30,14 @@ spec:
           - name: shared-logs
             mountPath: /app/logs
         - name: log-reader
-          image: sybercat/log-reader:3.2
+          image: sybercat/log-reader:4.1
+          readinessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            httpGet:
+              path: /healthz
+              port: 8080
           env:
             - name: MESSAGE
               valueFrom:

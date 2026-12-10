@@ -3,7 +3,7 @@
 Runs in the `exercises` namespace (together with ping-pong). One Pod, two containers sharing the `logs-claim` PersistentVolumeClaim at `/app/logs` (not used by ping-pong):
 
 - `log-generator`: writes a timestamp and a random UUID to `log.txt` every 5 seconds.
-- `log-reader`: serves the last line of `log.txt` and the number of pongs (fetched over HTTP from ping-pong `GET /pings`) on GET `/` (port 8080). Also prints `information.txt` and `MESSAGE` from the [ConfigMap](manifests/configmap.yaml).
+- `log-reader`: serves the last line of `log.txt` and the number of pongs (fetched over HTTP from ping-pong `GET /pings`) on GET `/` (port 8080). Also prints `information.txt` and `MESSAGE` from the [ConfigMap](manifests/configmap.yaml). `GET /healthz` returns `200` only when ping-pong `/pings` responds; used by its readinessProbe.
 
 The `logs-claim` PVC ([logs-pvc.yaml](manifests/logs-pvc.yaml)) uses the cluster's default storage class.
 

@@ -32,9 +32,25 @@ def read_count():
     except Exception:
         return "0"
 
+def pingpong_reachable():
+    try:
+        with urllib.request.urlopen(PINGS_URL, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
 
 class LogHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/healthz":
+            if pingpong_reachable():
+                self.send_response(200)
+            else:
+                self.send_response(500)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        
         if self.path != "/":
             self.send_error(404, "Not Found")
             return

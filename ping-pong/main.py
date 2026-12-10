@@ -8,26 +8,19 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 
 
 def db():
-    return psycopg.connect(DATABASE_URL, autocommit=True)
+    return psycopg.connect(DATABASE_URL, autocommit=True, connect_timeout=2)
 
-
-# Wait until the database accepts connections
-while True:
-    try:
-        with db() as conn:
-            conn.execute("CREATE TABLE IF NOT EXISTS counter (value INT NOT NULL)")
-            if conn.execute("SELECT COUNT(*) FROM counter").fetchone()[0] == 0:
-                conn.execute("INSERT INTO counter VALUES (0)")
-        break
-    except psycopg.OperationalError:
-        print("Database not ready, retrying...", flush=True)
-        time.sleep(2)
+def init_db():
+    with db() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS counter (value INT NOT NULL)")
+        if conn.execute("SELECT COUNT(*) FROM counter").fetchone()[0] == 0:
+            conn.execute("INSERT INTO counter VALUES (0)")
 
 
 class PingHandler(BaseHTTPRequestHandler):
-    def respond(self, body):
+    def respond(self, body, status=200):
         body = body.encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -44,7 +37,12 @@ class PingHandler(BaseHTTPRequestHandler):
                 count = conn.execute("SELECT value FROM counter").fetchone()[0]
             self.respond(str(count))
         elif self.path == "/healthz":
-            self.respond("ok")
+            try:
+                init_db()
+                self.respond("ok")
+            except Exception as e:
+                print(f"Health check failed: {e}", flush=True)
+                self.respond("database not reachable", 500)
         else:
             self.send_error(404, "Not Found")
 
