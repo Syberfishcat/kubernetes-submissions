@@ -1,6 +1,7 @@
 import express from "express";
 import { database, createTableIfMissing } from "./db.js";
 import { getImage } from "./image.js";
+import { connectNats, publishTodo } from "./nats.js";
 
 const PORT = process.env.PORT;
 const TODO_MAX_LENGTH = Number(process.env.TODO_MAX_LENGTH);
@@ -90,6 +91,7 @@ app.post("/todos", async (req, res) => {
     [text]
   );
   console.log(`Created todo: ${text}`);
+  publishTodo("created", result.rows[0]);
   res.status(201).json(result.rows[0]);
 });
 
@@ -111,6 +113,7 @@ app.put("/todos/:id", async (req, res) => {
   }
 
   console.log(`Updated todo ${id}: done = ${done}`);
+  publishTodo("updated", result.rows[0]);
   res.json(result.rows[0]);
 });
 
@@ -151,3 +154,5 @@ process.on("SIGTERM", () => {
   console.log("Shutting down");
   server.close(() => database.end());
 });
+
+connectNats()

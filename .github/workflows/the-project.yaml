@@ -59,6 +59,7 @@ jobs:
         run: |
           echo "TODO_APP_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
           echo "TODO_BACKEND_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "BROADCASTER_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
       
       - name: Build and publish
         run: |
@@ -66,6 +67,8 @@ jobs:
           docker push $TODO_APP_TAG
           docker build --tag $TODO_BACKEND_TAG todo-backend
           docker push $TODO_BACKEND_TAG
+          docker build --tag $BROADCASTER_TAG broadcaster
+          docker push $BROADCASTER_TAG
         
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
@@ -75,6 +78,8 @@ jobs:
           kustomize edit set namespace $NAMESPACE
           kustomize edit set image TODO_APP_IMAGE=$TODO_APP_TAG
           kustomize edit set image TODO_BACKEND_IMAGE=$TODO_BACKEND_TAG
+          kustomize edit set image BROADCASTER_IMAGE=$BROADCASTER_TAG
           kustomize build . | kubectl apply -f -
           kubectl rollout status deployment todo-app -n $NAMESPACE
           kubectl rollout status deployment todo-backend -n $NAMESPACE
+          kubectl rollout status deployment broadcaster -n $NAMESPACE

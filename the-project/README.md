@@ -3,12 +3,24 @@
 ```
 browser ──► Gateway ──┬── /api/... ──► todo-backend (Express) ──► Postgres
                       └── /...     ──► todo-app (React, served by nginx)
+
+todo-backend ──► NATS ──► broadcaster (6 replicas) ──► Discord
 ```
 
 - `todo-app`: React frontend, built with Vite and served by nginx.
 - `todo-backend`: todo API, random image cache (on a PVC) and health checks. `PUT /todos/<id>` with `{"done": true}` marks a todo done.
 - `postgres-ss`: Postgres StatefulSet.
 - `random-wiki-todo`: CronJob that adds a "Read <random Wikipedia article>" todo every hour.
+- `broadcaster`: sends a Discord message when a todo is created or updated. It subscribes to NATS with a queue group, so each message is sent only once.
+
+### Broadcaster setup
+
+NATS and the Discord webhook are not in the kustomization, set them up by hand:
+
+```sh
+helm upgrade --install my-nats nats/nats --namespace nats --create-namespace
+kubectl create secret generic discord-webhook --from-literal=DISCORD_WEBHOOK_URL='<url>' -n project
+```
 
 ### Probes
 

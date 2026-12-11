@@ -15,10 +15,14 @@ resources:
   - manifests/httproute.yaml
   - manifests/todo-backend-healthcheck.yaml
   - manifests/backup-cronjob.yaml
+  - manifests/broadcaster-deployment.yaml
 images:
   - name: TODO_APP_IMAGE
     newName: sybercat/todo-app
-    newTag: "4.2"
+    newTag: "4.6"
   - name: TODO_BACKEND_IMAGE
     newName: sybercat/todo-backend
-    newTag: "4.2"
+    newTag: "4.6"
+  - name: BROADCASTER_IMAGE
+    newName: sybercat/broadcaster
+    newTag: "4.6"

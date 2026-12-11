@@ -8,3 +8,4 @@ data:
   IMAGE_URL: "https://picsum.photos/1200"
   IMAGE_MAX_AGE: "600"
   TODO_MAX_LENGTH: "140"
+  NATS_URL: "nats://my-nats.nats:4222"

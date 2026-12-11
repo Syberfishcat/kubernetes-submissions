@@ -53,3 +53,4 @@
 - 4.3. `sum(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})`
 - [4.4.](https://github.com/Syberfishcat/kubernetes-submissions/tree/4.4/ping-pong)
 - [4.5.](https://github.com/Syberfishcat/kubernetes-submissions/tree/4.5/the-project)
+- [4.6.](https://github.com/Syberfishcat/kubernetes-submissions/tree/4.6/the-project)
